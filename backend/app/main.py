@@ -10,9 +10,10 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from backend.app.ai import make_client
 from backend.app.config import PROJECT_ROOT, Settings, settings
 from backend.app.db import Database
-from backend.app.routers import sync, teacher
+from backend.app.routers import ai_assistant, sync, teacher
 from backend.app.security import RateLimiter
 
 TEACHER_STATIC = PROJECT_ROOT / "backend" / "app" / "static"
@@ -69,9 +70,13 @@ def create_app(config: Settings = settings) -> FastAPI:
     app.state.settings = config
     app.state.db = Database(config.database_path)
     app.state.login_limiter = RateLimiter(limit=5, window=60)
+    # Asisten AI guru (DeepSeek): None bila DEEPSEEK_API_KEY kosong.
+    app.state.ai = make_client(config)
+    app.state.ai_limiter = RateLimiter(limit=10, window=3600)
 
     app.include_router(sync.router)
     app.include_router(teacher.router)
+    app.include_router(ai_assistant.router)
     app.mount("/guru/static", StaticFiles(directory=TEACHER_STATIC), name="teacher-static")
 
     # Harus dipasang paling akhir: semua jalur yang bukan API dilayani sebagai file statis.

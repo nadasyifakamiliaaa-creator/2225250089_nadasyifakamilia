@@ -50,7 +50,7 @@ templates.env.filters["waktu"] = _local
 # ---------------------------------------------------------------- sesi
 
 
-def _current_classroom(request: Request, session: Session) -> Classroom | None:
+def current_classroom(request: Request, session: Session) -> Classroom | None:
     token = request.cookies.get(COOKIE)
     if not token:
         return None
@@ -67,13 +67,13 @@ def _secure_cookie(request: Request) -> bool:
     return request.url.scheme == "https"
 
 
-def _to_login() -> RedirectResponse:
+def to_login() -> RedirectResponse:
     return RedirectResponse("/guru", status_code=303)
 
 
 @router.get("", response_class=HTMLResponse)
 def login_page(request: Request, session: Session = Depends(get_session)):
-    if _current_classroom(request, session):
+    if current_classroom(request, session):
         return RedirectResponse("/guru/kelas", status_code=303)
     return templates.TemplateResponse(request, "login.html", {"error": None, "code": ""})
 
@@ -127,7 +127,7 @@ def logout(request: Request, session: Session = Depends(get_session)):
     if token and (row := session.get(TeacherSession, token)):
         session.delete(row)
         session.commit()
-    response = _to_login()
+    response = to_login()
     response.delete_cookie(COOKIE, path="/guru")
     return response
 
@@ -195,9 +195,11 @@ def _summaries(session: Session, students: list[Student]) -> list[StudentSummary
 
 @router.get("/kelas", response_class=HTMLResponse)
 def classroom_page(request: Request, session: Session = Depends(get_session)):
-    classroom = _current_classroom(request, session)
+    classroom = current_classroom(request, session)
     if classroom is None:
-        return _to_login()
+        return to_login()
+    from backend.app.routers.ai_assistant import AI_KINDS, latest_reports
+
     summaries = _summaries(session, _students(session, classroom))
     class_errors = Counter()
     for summary in summaries:
@@ -214,15 +216,18 @@ def classroom_page(request: Request, session: Session = Depends(get_session)):
             "subtopic_count": len(subtopic_titles(request.app.state.settings.frontend_dir)),
             "average_best_quiz": round(mean(best)) if best else None,
             "exports": EXPORTS,
+            "ai_enabled": request.app.state.ai is not None,
+            "ai_kinds": AI_KINDS,
+            "ai_reports": latest_reports(session, classroom),
         },
     )
 
 
 @router.get("/siswa/{code}", response_class=HTMLResponse)
 def student_page(code: str, request: Request, session: Session = Depends(get_session)):
-    classroom = _current_classroom(request, session)
+    classroom = current_classroom(request, session)
     if classroom is None:
-        return _to_login()
+        return to_login()
     student = session.exec(
         select(Student).where(
             Student.classroom_id == classroom.id, Student.code == normalize_code(code)
@@ -372,9 +377,9 @@ def _export_rows(kind: str, session: Session, classroom: Classroom):
 
 @router.get("/ekspor/{kind}.csv")
 def export_csv(kind: str, request: Request, session: Session = Depends(get_session)):
-    classroom = _current_classroom(request, session)
+    classroom = current_classroom(request, session)
     if classroom is None:
-        return _to_login()
+        return to_login()
     if kind not in EXPORTS:
         return Response("Jenis ekspor tidak dikenal.", status_code=404)
     header, rows = _export_rows(kind, session, classroom)

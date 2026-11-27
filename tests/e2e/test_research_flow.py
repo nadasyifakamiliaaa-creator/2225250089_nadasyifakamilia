@@ -51,6 +51,19 @@ def test_unknown_class_code_is_explained(page, expect) -> None:
     expect(page).to_have_url(page.base_url)
 
 
+def test_class_code_without_server_is_not_saved(page, expect) -> None:
+    """Di hosting statis (GitHub Pages) tidak ada server kelas: kode kelas tidak boleh disimpan."""
+    page.expected_errors.append("status of 405")
+    page.route(
+        "**/api/classroom/check",
+        lambda route: route.fulfill(status=405, body="Not Allowed", content_type="text/html"),
+    )
+    join_class(page, CLASS_CODE, "S09", expect_ok=False)
+    expect(page.get_by_text("belum terhubung ke server kelas")).to_be_visible()
+    expect(page).to_have_url(page.base_url)
+    assert page.evaluate("localStorage.getItem('rataku.identity')") is None
+
+
 def test_student_code_is_required_with_class_code(page, expect) -> None:
     page.goto(page.base_url)
     page.get_by_label("Kode dari guru").fill(CLASS_CODE)

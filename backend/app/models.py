@@ -105,6 +105,17 @@ class SubtopicProgress(SQLModel, table=True):
     updated_at: datetime
 
 
+class AiReport(SQLModel, table=True):
+    """Hasil asisten AI (DeepSeek) untuk dasbor guru; disimpan agar tidak perlu diminta ulang."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    classroom_id: int = Field(foreign_key="classroom.id", index=True)
+    kind: str  # kesulitan / penjelasan
+    content: str
+    model: str
+    created_at: datetime = Field(default_factory=utcnow)
+
+
 class TeacherSession(SQLModel, table=True):
     token: str = Field(primary_key=True)
     classroom_id: int = Field(foreign_key="classroom.id", index=True)

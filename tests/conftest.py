@@ -13,7 +13,8 @@ TEACHER_PASSWORD = "rahasia-guru-123"
 @pytest.fixture
 def app(tmp_path: Path):
     """Aplikasi dengan basis data sementara (tidak menyentuh data/rataku.db)."""
-    return create_app(Settings(database_path=tmp_path / "test.db"))
+    # Key DeepSeek dikosongkan: tes tidak pernah memanggil DeepSeek sungguhan.
+    return create_app(Settings(database_path=tmp_path / "test.db", deepseek_api_key=""))
 
 
 @pytest.fixture

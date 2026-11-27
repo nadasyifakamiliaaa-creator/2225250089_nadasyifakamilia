@@ -61,6 +61,23 @@
   {% endif %}
 </section>
 
+<section class="card" aria-labelledby="asisten-ai">
+  <h2 id="asisten-ai">Asisten AI (DeepSeek)</h2>
+  {% if ai_enabled %}
+  <p class="text-muted">Bantuan analisis untuk guru. Siswa tidak berinteraksi dengan AI, dan identitas siswa tidak dikirim.</p>
+  {% else %}
+  <p class="text-muted">Belum aktif. Isi <code>DEEPSEEK_API_KEY</code> di berkas <code>.env</code>, lalu jalankan ulang server.</p>
+  {% endif %}
+  <ul class="export-list">
+    {% for kind, info in ai_kinds.items() %}
+    <li>
+      <a class="btn btn-secondary" href="/guru/ai/{{ kind }}">{{ info.title }}</a>
+      {% if ai_reports.get(kind) %}<span class="text-muted ai-date">terakhir {{ ai_reports[kind].created_at | waktu }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
 <section class="card" aria-labelledby="ekspor">
   <h2 id="ekspor">Unduh data (CSV)</h2>
   <p class="text-muted">Untuk analisis penelitian. Waktu dalam UTC. Berkas dapat dibuka di Excel.</p>

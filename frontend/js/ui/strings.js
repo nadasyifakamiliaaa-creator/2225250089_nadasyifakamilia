@@ -22,6 +22,8 @@ export const STR = Object.freeze({
     studentCodeHint: 'Kode dari guru, misalnya S01. Jangan isi dengan nama.',
     classCodeInvalid: 'Kode kelas hanya berisi huruf, angka, dan tanda hubung.',
     classCodeUnknown: 'Kode kelas tidak ditemukan. Periksa lagi kode dari gurumu, atau kosongkan untuk belajar sendiri.',
+    noServer:
+      'Alamat aplikasi ini belum terhubung ke server kelas, jadi kode kelas belum bisa dipakai di sini. Kosongkan kode kelas untuk belajar sendiri, atau buka alamat aplikasi dari gurumu.',
     studentCodeRequired: 'Isi juga kode siswa dari gurumu (huruf dan angka, tanpa spasi).',
     start: 'Mulai Belajar',
     offlineNote: 'Setelah dibuka sekali, aplikasi ini bisa dipakai tanpa internet.',

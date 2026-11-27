@@ -30,6 +30,9 @@ Dokumen rinci ada di folder [docs/](docs/). Baca dokumen yang relevan sebelum me
 | [docs/07-rencana-pengembangan.md](docs/07-rencana-pengembangan.md) | Urutan kerja (sprint) dan prioritas |
 | [docs/08-rencana-pengujian-evaluasi.md](docs/08-rencana-pengujian-evaluasi.md) | Pengujian perangkat lunak & instrumen penelitian |
 | [docs/09-deployment-instalasi.md](docs/09-deployment-instalasi.md) | Hosting, HTTPS, cara instal di HP |
+| [docs/10-asisten-ai.md](docs/10-asisten-ai.md) | Asisten AI DeepSeek di dasbor guru (key hanya di server, data anonim) |
+
+**Aturan AI:** siswa tidak berinteraksi dengan AI; API key hanya di `.env`/pengaturan server, tidak pernah di `frontend/` (GitHub Pages bersifat publik); data ke AI harus anonim (`backend/app/insights.py`).
 
 ---
 

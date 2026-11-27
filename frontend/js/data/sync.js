@@ -71,19 +71,26 @@ export function initSync() {
 /**
  * Cek kode kelas ke server.
  * @returns {Promise<{ status: 'ok', classroom: { code: string, name: string, research: boolean } }
- *   | { status: 'unknown' } | { status: 'offline' }>}
+ *   | { status: 'unknown' } | { status: 'offline' } | { status: 'noserver' }>}
+ *   noserver = alamat ini tidak punya server kelas (mis. GitHub Pages, yang hanya menyimpan
+ *   berkas tampilan). Kode kelas tidak boleh disimpan, agar log tidak menumpuk tanpa terkirim.
  */
 export async function checkClassroom(classCode) {
+  if (!navigator.onLine) return { status: 'offline' };
+  let response;
   try {
-    const response = await fetch(`${CONFIG.apiBase}/api/classroom/check`, {
+    response = await fetch(`${CONFIG.apiBase}/api/classroom/check`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ classCode }),
     });
-    if (response.status === 404 || response.status === 422) return { status: 'unknown' };
-    if (!response.ok) return { status: 'offline' };
-    return { status: 'ok', classroom: await response.json() };
   } catch {
-    return { status: 'offline' };
+    return { status: 'noserver' };
   }
+  // Hanya jawaban JSON yang berasal dari server RataKu; halaman galat hosting statis bukan JSON.
+  const isJson = (response.headers.get('content-type') ?? '').includes('application/json');
+  if (!isJson) return { status: 'noserver' };
+  if (response.status === 404 || response.status === 422) return { status: 'unknown' };
+  if (!response.ok) return { status: 'noserver' };
+  return { status: 'ok', classroom: await response.json() };
 }

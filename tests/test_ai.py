@@ -1,0 +1,209 @@
+"""Tes asisten AI dasbor guru (DeepSeek) memakai klien palsu — tidak ada panggilan internet."""
+
+import io
+import json
+import os
+import urllib.error
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.app import ai as ai_module
+from backend.app.ai import AiError, DeepSeekClient, make_client
+from backend.app.config import Settings, load_env_file
+from backend.app.insights import system_prompt
+from tests.test_api_sync import NOW, attempt, payload
+from tests.test_teacher import login
+
+
+class FakeClient:
+    model = "palsu-1"
+
+    def __init__(self, reply: str = "Ringkasan:\n- Kelas kesulitan menjumlahkan.", error=None):
+        self.reply = reply
+        self.error = error
+        self.calls: list[tuple[str, str]] = []
+
+    def chat(self, system: str, user: str) -> str:
+        self.calls.append((system, user))
+        if self.error:
+            raise self.error
+        return self.reply
+
+
+def seed(client: TestClient) -> None:
+    events = [
+        attempt("a0000001"),
+        attempt("a0000002", step="n", answer="5", isCorrect=True, errorCode=None),
+        {"type": "explain", "clientId": "x0000001", "createdAt": NOW, "subtopicId": "mean-02",
+         "itemId": "p-mean-02-se1", "text": "Karena datanya ada 5, jadi dibagi 5."},
+        {"type": "quiz", "clientId": "q0000001", "createdAt": NOW, "points": 9, "max": 12,
+         "percent": 75, "itemIds": ["q-mean-001"]},
+    ]  # fmt: skip
+    assert client.post("/api/sync", json=payload(events, student="S01")).status_code == 200
+
+
+def test_disabled_without_api_key(client: TestClient, classroom) -> None:
+    login(client)
+    assert "Belum aktif" in client.get("/guru/kelas").text
+    response = client.post("/guru/ai/kesulitan")
+    assert response.status_code == 503
+    assert "DEEPSEEK_API_KEY" in response.text
+
+
+def test_class_analysis_sends_anonymous_data_and_saves_report(app, client, classroom) -> None:
+    fake = FakeClient()
+    app.state.ai = fake
+    seed(client)
+    login(client)
+    response = client.post("/guru/ai/kesulitan", follow_redirects=False)
+    assert response.status_code == 303
+    system, user = fake.calls[0]
+    assert "Salah menjumlahkan data" in user  # nama kesalahan yang mudah dibaca
+    assert "Menghitung Rata-rata" in user  # judul subbab
+    for secret in ("S01", "8B-2026", "Kelas 8B", "2026-11"):
+        assert secret not in user, f"{secret} tidak boleh terkirim ke AI"
+    assert "Pahami" in system and "beban kognitif" in system
+    page = client.get("/guru/ai/kesulitan")
+    assert "Kelas kesulitan menjumlahkan." in page.text
+    assert "palsu-1" in page.text
+    assert "terakhir" in client.get("/guru/kelas").text
+
+
+def test_explanations_send_text_without_student_codes(app, client, classroom) -> None:
+    fake = FakeClient()
+    app.state.ai = fake
+    seed(client)
+    login(client)
+    client.post("/guru/ai/penjelasan")
+    _, user = fake.calls[0]
+    assert "Karena datanya ada 5, jadi dibagi 5." in user
+    assert "bukan dibagi 4" in user  # teks soal ikut, agar AI paham konteks
+    assert "S01" not in user and "8B-2026" not in user
+
+
+def test_no_data_yet(app, client, classroom) -> None:
+    app.state.ai = FakeClient()
+    login(client)
+    response = client.post("/guru/ai/kesulitan")
+    assert response.status_code == 400
+    assert "Belum ada jawaban" in response.text
+    assert client.post("/guru/ai/penjelasan").status_code == 400
+    assert app.state.ai.calls == []
+
+
+def test_ai_output_is_escaped(app, client, classroom) -> None:
+    app.state.ai = FakeClient(reply="<script>alert(1)</script> Saran: ulangi bagian 2.")
+    seed(client)
+    login(client)
+    client.post("/guru/ai/kesulitan")
+    page = client.get("/guru/ai/kesulitan").text
+    assert "<script>alert(1)</script>" not in page
+    assert "&lt;script&gt;" in page
+
+
+def test_ai_error_is_shown_and_old_report_kept(app, client, classroom) -> None:
+    app.state.ai = FakeClient(reply="Laporan lama.")
+    seed(client)
+    login(client)
+    client.post("/guru/ai/kesulitan")
+    app.state.ai = FakeClient(error=AiError("Saldo DeepSeek habis."))
+    response = client.post("/guru/ai/kesulitan")
+    assert response.status_code == 502
+    assert "Saldo DeepSeek habis." in response.text
+    assert "Laporan lama." in response.text
+
+
+def test_rate_limit_per_class(app, client, classroom) -> None:
+    app.state.ai = FakeClient()
+    seed(client)
+    login(client)
+    for _ in range(10):
+        client.post("/guru/ai/kesulitan")
+    assert client.post("/guru/ai/kesulitan").status_code == 429
+
+
+def test_requires_login_and_known_kind(app, client, classroom) -> None:
+    assert client.post("/guru/ai/kesulitan", follow_redirects=False).status_code == 303
+    login(client)
+    assert client.get("/guru/ai/lainnya").status_code == 404
+
+
+# ---------------------------------------------------------------- klien DeepSeek
+
+
+class FakeResponse(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def test_deepseek_client_request_and_reply(monkeypatch) -> None:
+    captured = {}
+
+    def fake_urlopen(request, timeout):
+        captured["url"] = request.full_url
+        captured["auth"] = request.get_header("Authorization")
+        captured["body"] = json.loads(request.data)
+        reply = {"choices": [{"message": {"content": "  Halo guru.  "}}]}
+        return FakeResponse(json.dumps(reply).encode())
+
+    monkeypatch.setattr(ai_module.urllib.request, "urlopen", fake_urlopen)
+    client = DeepSeekClient(api_key="sk-uji", base_url="https://api.deepseek.com/")
+    assert client.chat("sistem", "pengguna") == "Halo guru."
+    assert captured["url"] == "https://api.deepseek.com/chat/completions"
+    assert captured["auth"] == "Bearer sk-uji"
+    assert captured["body"]["model"] == "deepseek-chat"
+    assert [m["role"] for m in captured["body"]["messages"]] == ["system", "user"]
+
+
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [(401, "tidak valid"), (402, "Saldo"), (429, "Terlalu banyak"), (503, "bermasalah")],
+)
+def test_deepseek_http_errors_become_friendly_messages(monkeypatch, code, expected) -> None:
+    def fake_urlopen(request, timeout):
+        raise urllib.error.HTTPError(request.full_url, code, "galat", {}, None)
+
+    monkeypatch.setattr(ai_module.urllib.request, "urlopen", fake_urlopen)
+    with pytest.raises(AiError, match=expected):
+        DeepSeekClient(api_key="sk-uji").chat("a", "b")
+
+
+def test_deepseek_offline(monkeypatch) -> None:
+    def fake_urlopen(request, timeout):
+        raise urllib.error.URLError("tidak ada jaringan")
+
+    monkeypatch.setattr(ai_module.urllib.request, "urlopen", fake_urlopen)
+    with pytest.raises(AiError, match="koneksi internet"):
+        DeepSeekClient(api_key="sk-uji").chat("a", "b")
+
+
+def test_make_client_only_with_key(tmp_path: Path) -> None:
+    assert make_client(Settings(database_path=tmp_path / "a.db", deepseek_api_key="")) is None
+    client = make_client(Settings(database_path=tmp_path / "a.db", deepseek_api_key="sk-x"))
+    assert isinstance(client, DeepSeekClient)
+
+
+def test_load_env_file_does_not_override(tmp_path: Path, monkeypatch) -> None:
+    env = tmp_path / ".env"
+    env.write_text(
+        '# komentar\nUJI_KUNCI_A="nilai a"\nUJI_KUNCI_B=baru\nbaris tanpa sama dengan\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("UJI_KUNCI_B", "lama")
+    monkeypatch.delenv("UJI_KUNCI_A", raising=False)
+    loaded = load_env_file(env)
+    assert os.environ["UJI_KUNCI_A"] == "nilai a"
+    assert os.environ["UJI_KUNCI_B"] == "lama"  # variabel yang sudah ada tidak ditimpa
+    assert loaded == {"UJI_KUNCI_A": "nilai a"}
+    monkeypatch.delenv("UJI_KUNCI_A")
+    assert load_env_file(tmp_path / "tidak-ada.env") == {}
+
+
+def test_system_prompt_without_rmt_has_no_placeholder() -> None:
+    assert "{rmt}" not in system_prompt()
+    assert "Rigorous" not in system_prompt()  # RMT baru ditambahkan setelah ringkasan tersedia

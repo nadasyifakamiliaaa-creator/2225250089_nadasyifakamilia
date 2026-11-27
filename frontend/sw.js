@@ -2,7 +2,7 @@
 // Setiap rilis: naikkan CACHE_VERSION (samakan dengan js/config.js) dan daftarkan file baru
 // di PRECACHE_URLS. Tes tests/test_pwa.py memastikan tidak ada file yang terlewat.
 
-const CACHE_VERSION = '0.7.0';
+const CACHE_VERSION = '0.7.1';
 const CACHE_NAME = `rataku-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [

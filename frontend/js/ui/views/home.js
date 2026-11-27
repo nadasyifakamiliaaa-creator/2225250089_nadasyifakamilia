@@ -80,6 +80,10 @@ export function render(root) {
       classInput.focus();
       return showError(STR.home.classCodeUnknown);
     }
+    if (check.status === 'noserver') {
+      classInput.focus();
+      return showError(STR.home.noServer);
+    }
     const research = check.status === 'ok' ? check.classroom.research : identity.research;
     saveIdentity({ classCode, studentCode, research });
     syncNow();
