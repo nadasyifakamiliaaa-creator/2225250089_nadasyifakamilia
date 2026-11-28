@@ -53,3 +53,24 @@ def test_api_docs_not_blocked_by_csp(client: TestClient) -> None:
 
 def test_unknown_file_returns_404(client: TestClient) -> None:
     assert client.get("/tidak-ada.js").status_code == 404
+
+
+def test_cors_allows_only_configured_origin(tmp_path) -> None:
+    """Aplikasi di GitHub Pages boleh memanggil server online (render.yaml: ALLOWED_ORIGINS)."""
+    from backend.app.config import Settings
+    from backend.app.main import create_app
+
+    pages = "https://nadasyifakamiliaaa-creator.github.io"
+    app = create_app(Settings(database_path=tmp_path / "c.db", allowed_origins=[pages]))
+    client = TestClient(app)
+    preflight = {
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type",
+    }
+    ok = client.options("/api/ai/chat", headers={"Origin": pages, **preflight})
+    assert ok.status_code == 200
+    assert ok.headers["access-control-allow-origin"] == pages
+    blocked = client.options(
+        "/api/ai/chat", headers={"Origin": "https://situs-lain.com", **preflight}
+    )
+    assert blocked.status_code == 400

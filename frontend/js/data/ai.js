@@ -5,6 +5,8 @@ import { CONFIG } from '../config.js';
 import { getIdentity } from './store.js';
 
 const STATUS_TIMEOUT_MS = 2500;
+// Server online paket gratis bisa butuh ±1 menit untuk bangun dari "tidur".
+const REMOTE_WAKE_TIMEOUT_MS = 75000;
 let statusPromise = null;
 
 function isJson(response) {
@@ -65,7 +67,10 @@ export async function chatStatus() {
   if (!navigator.onLine) return 'offline';
   chatStatusPromise ??= (async () => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), STATUS_TIMEOUT_MS);
+    const timer = setTimeout(
+      () => controller.abort(),
+      CONFIG.remoteServer ? REMOTE_WAKE_TIMEOUT_MS : STATUS_TIMEOUT_MS,
+    );
     try {
       const response = await fetch(`${CONFIG.apiBase}/api/ai/status`, { signal: controller.signal });
       if (!response.ok || !isJson(response)) return 'noserver';

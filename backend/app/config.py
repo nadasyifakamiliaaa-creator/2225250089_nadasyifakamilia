@@ -34,7 +34,7 @@ def load_env_file(path: Path) -> dict[str, str]:
 
 load_env_file(PROJECT_ROOT / ".env")
 
-APP_VERSION = "0.9.1"
+APP_VERSION = "0.9.2"
 
 
 def _split_csv(value: str) -> list[str]:

@@ -2,6 +2,7 @@
 // panel samping di layar lebar). Asisten membimbing dengan model RMT (Input → Elaborasi →
 // Output) dan tidak memberi jawaban mentah — aturan dijaga di server (backend/app/tutor_chat.py).
 // Percakapan hanya disimpan di tab ini (sessionStorage) dan tidak disimpan di server.
+import { CONFIG } from '../../config.js';
 import { chatStatus, sendChat } from '../../data/ai.js';
 import { getChatContext, onChatContextChange } from '../chat-context.js';
 import { h } from '../dom.js';
@@ -159,6 +160,11 @@ export function mountChatbot(root = document.body) {
   }
 
   async function checkAvailability() {
+    if (CONFIG.remoteServer) {
+      // Server online mungkin sedang "tidur"; beri tahu siswa sambil menunggu.
+      showStatus(STR.chat.connecting);
+      form.hidden = true;
+    }
     const state = await chatStatus();
     const messages = { offline: STR.chat.offline, noserver: STR.chat.noServer, nokey: STR.chat.noKey, off: STR.chat.off };
     const message = messages[state] ?? null;

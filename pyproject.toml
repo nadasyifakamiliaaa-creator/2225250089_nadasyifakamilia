@@ -1,6 +1,6 @@
 [project]
 name = "rataku"
-version = "0.9.1"
+version = "0.9.2"
 description = "PWA belajar rata-rata (mean) untuk siswa SMP"
 requires-python = ">=3.11"
 

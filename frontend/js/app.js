@@ -1,4 +1,5 @@
 // Titik masuk aplikasi: router, tombol instal, dan Service Worker.
+import { CONFIG } from './config.js';
 import { initSync } from './data/sync.js';
 import { setChatContext } from './ui/chat-context.js';
 import { mountChatbot } from './ui/components/chatbot.js';
@@ -41,6 +42,9 @@ updateChatbot();
 
 startRouter(document.getElementById('main'), routes, messageView(STR.notFound));
 registerServiceWorker();
+
+// Di GitHub Pages: bangunkan server online sejak awal agar Asisten cepat siap dipakai.
+if (CONFIG.remoteServer) fetch(`${CONFIG.apiBase}/api/health`).catch(() => {});
 initSync();
 
 function registerServiceWorker() {

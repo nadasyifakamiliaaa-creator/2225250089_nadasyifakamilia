@@ -349,6 +349,7 @@ export const STR = Object.freeze({
     noServer:
       'Kak, Asisten belum bisa dipakai di alamat ini karena belum terhubung ke server RataKu. Buka aplikasi dari alamat yang diberikan guru, ya.',
     failed: 'Maaf, Kak, Asisten sedang tidak bisa menjawab. Coba kirim lagi sebentar lagi.',
+    connecting: 'Menghubungkan ke Asisten… Saat pertama dibuka bisa sampai 1 menit, tunggu sebentar ya, Kak.',
     noKey: 'Kak, Asisten belum bisa dipakai karena API key Gemini belum diisi di server. Beri tahu guru, ya.',
     off: 'Kak, Asisten belum bisa dipakai karena sedang dimatikan oleh guru untuk kelas ini.',
   },

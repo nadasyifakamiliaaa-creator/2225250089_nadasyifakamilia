@@ -1,0 +1,22 @@
+# Pengaturan server RataKu di Render (render.com) — docs/09 bagian 2.4.
+# Dipakai lewat Render Dashboard → New → Blueprint → pilih repositori ini.
+# API key Gemini TIDAK ditulis di sini: diisi di Render saat diminta (sync: false = rahasia).
+services:
+  - type: web
+    name: rataku-2225250089
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      # Rahasia: isi dengan API key dari aistudio.google.com saat Render memintanya.
+      - key: GEMINI_API_KEY
+        sync: false
+      # Izinkan aplikasi siswa di GitHub Pages memanggil server ini.
+      - key: ALLOWED_ORIGINS
+        value: https://nadasyifakamiliaaa-creator.github.io
+      - key: COOKIE_SECURE
+        value: "true"
