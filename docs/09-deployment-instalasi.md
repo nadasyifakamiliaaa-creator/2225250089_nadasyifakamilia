@@ -36,21 +36,25 @@ Fitur instal PWA dan Service Worker (offline) **hanya bekerja di HTTPS** (kecual
    (`--research` = siswa kelas itu melihat skala beban kognitif; kata sandi guru akan ditanyakan.)
 5. Uji: buka `https://<alamat>/api/health`, lalu `https://<alamat>/guru` untuk dasbor guru.
 
-### 2.4 Server online gratis di Render (agar Asisten jalan di link GitHub Pages & semua perangkat)
+### 2.4 Server online gratis di Vercel (agar Asisten jalan di link GitHub Pages & semua perangkat)
 
-Link GitHub Pages hanya berisi tampilan. Asisten AI (chatbot, "Tanya AI") butuh server yang menyimpan API key Gemini secara rahasia. Berkas `render.yaml` di repositori sudah menyiapkan server itu; aplikasi di GitHub Pages otomatis memakai alamat `https://rataku-2225250089.onrender.com` (diatur di `frontend/js/config.js`).
+Link GitHub Pages hanya berisi tampilan. Asisten AI (chatbot, "Tanya AI") butuh server yang menyimpan API key Gemini secara rahasia. Berkas `vercel.json` + `api/index.py` di repositori sudah menyiapkan server itu; aplikasi di GitHub Pages otomatis memakai alamat `https://rataku-2225250089.vercel.app` (diatur di `frontend/js/config.js`).
 
-1. Buka **render.com** → **Get Started** → daftar dengan **akun GitHub** Anda (paket gratis, tanpa kartu kredit).
-2. Di Dashboard: **New** → **Blueprint** → pilih repositori `2225250089_nadasyifakamilia` (beri izin akses repositori bila diminta).
-3. Render membaca `render.yaml` dan meminta nilai **`GEMINI_API_KEY`** → tempel API key dari aistudio.google.com → **Apply / Deploy Blueprint**. Key tersimpan rahasia di Render, tidak di GitHub.
-4. Tunggu proses *build* ±3–5 menit sampai status **Live**. Buka `https://rataku-2225250089.onrender.com/api/health` → harus muncul `"status":"ok"`.
-5. Jika Render memberi alamat lain (nama sudah dipakai orang), ganti `PUBLIC_SERVER` di `frontend/js/config.js` dengan alamat itu, ubah juga `name` di `render.yaml`, jalankan `python tools/release.py <versi baru>`, lalu commit & push.
-6. Buka link GitHub Pages di HP → tombol **Asisten** → kirim pertanyaan. Saat server baru bangun, muncul "Menghubungkan ke Asisten…" (bisa ±1 menit).
+> Render tidak dipakai lagi: sejak 2026 Render meminta kartu kredit walaupun memilih paket $0. Vercel (paket *Hobby*) gratis tanpa kartu kredit.
 
-Catatan paket gratis Render:
-- Server **tidur** setelah ±15 menit tanpa pengunjung; aplikasi membangunkannya otomatis saat dibuka.
-- **Penyimpanan tidak permanen**: kelas & catatan belajar di server Render bisa terhapus saat server dimulai ulang. Chatbot tidak terpengaruh (percakapan memang tidak disimpan). **Untuk data penelitian**, tetap gunakan server di laptop (jaringan Wi-Fi yang sama) atau paket berbayar dengan *persistent disk*, dan unduh CSV setiap sesi.
-- Setiap push ke GitHub otomatis memperbarui server Render.
+1. Buka **vercel.com** → **Sign Up** → pilih **Hobby** → **Continue with GitHub** (tanpa kartu kredit).
+2. **Add New… → Project** → pada repositori `2225250089_nadasyifakamilia` klik **Import** (beri izin akses repositori bila diminta).
+3. Ubah **Project Name** menjadi `rataku-2225250089`. *Framework Preset*: biarkan **Other** (atau FastAPI bila terpilih otomatis). *Root Directory*: `./`.
+4. Buka **Environment Variables** → *Key* `GEMINI_API_KEY`, *Value* API key dari aistudio.google.com → **Add**. Key tersimpan rahasia di Vercel, tidak di GitHub.
+5. Klik **Deploy**, tunggu ±1–3 menit sampai muncul *Congratulations*. Buka `https://rataku-2225250089.vercel.app/api/health` → harus muncul `"status":"ok"`.
+6. Jika Vercel memberi alamat lain, ganti `PUBLIC_SERVER` di `frontend/js/config.js`, jalankan `python tools/release.py <versi baru>`, lalu commit & push.
+7. Buka link GitHub Pages di HP → tombol **Asisten** → kirim pertanyaan.
+
+Pengaturan otomatis di Vercel (lihat `backend/app/config.py`, `ON_VERCEL`): basis data di `/tmp`, `ALLOWED_ORIGINS` = alamat GitHub Pages, cookie *Secure*, batas tunggu Gemini 25 detik per model (satu permintaan maksimal 60 detik).
+
+Catatan paket gratis Vercel:
+- **Penyimpanan tidak permanen**: kelas & catatan belajar di server Vercel bisa hilang kapan saja, sehingga tombol "Tanya AI" (butuh kode kelas terdaftar) praktis hanya jalan di server laptop. Chatbot tidak terpengaruh (percakapan memang tidak disimpan). **Untuk data penelitian**, tetap gunakan server di laptop (jaringan Wi-Fi yang sama) dan unduh CSV setiap sesi.
+- Setiap push ke GitHub otomatis memperbarui server Vercel.
 
 ### 2.3 Rutinitas selama uji coba penelitian
 - Setelah setiap sesi kelas: buka dasbor guru → **Unduh data (CSV)** semua jenis → simpan di satu folder.

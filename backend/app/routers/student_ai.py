@@ -87,6 +87,15 @@ class ChatResponse(Model):
     model: str
 
 
+def _client_ip(request: Request) -> str:
+    """Alamat IP untuk pembatas pemakaian (tidak disimpan)."""
+    if request.app.state.settings.trust_proxy_ip:
+        forwarded = request.headers.get("x-real-ip") or request.headers.get("x-forwarded-for", "")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "?"
+
+
 @router.post("/chat", response_model=ChatResponse)
 def chat(body: ChatRequest, request: Request):
     """Chatbot Asisten RataKu (model RMT). Percakapan tidak disimpan di server."""
@@ -101,7 +110,7 @@ def chat(body: ChatRequest, request: Request):
         raise HTTPException(status_code=422, detail="Pesan terakhir harus dari siswa.")
 
     limits = request.app.state.student_ai_limits
-    client_ip = request.client.host if request.client else "?"
+    client_ip = _client_ip(request)
     if not (limits["chat_ip"].allow(client_ip) and limits["day"].allow("semua")):
         raise HTTPException(
             status_code=429,
@@ -150,7 +159,7 @@ def hint(body: HintRequest, request: Request, session: Session = Depends(get_ses
         raise HTTPException(status_code=404, detail="Soal tidak ditemukan.")
 
     limits = request.app.state.student_ai_limits
-    client_ip = request.client.host if request.client else "?"
+    client_ip = _client_ip(request)
     if not (
         limits["student"].allow(f"{code}:{normalize_code(body.student_code)}")
         and limits["ip"].allow(client_ip)

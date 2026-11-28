@@ -1,0 +1,8 @@
+# Tidak perlu diunggah ke server Vercel
+.venv
+data
+docs
+tests
+exports
+*.db
+.env
