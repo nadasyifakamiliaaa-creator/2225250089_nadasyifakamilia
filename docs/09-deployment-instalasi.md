@@ -38,15 +38,15 @@ Fitur instal PWA dan Service Worker (offline) **hanya bekerja di HTTPS** (kecual
 
 ### 2.4 Server online gratis di Vercel (agar Asisten jalan di link GitHub Pages & semua perangkat)
 
-Link GitHub Pages hanya berisi tampilan. Asisten AI (chatbot, "Tanya AI") butuh server yang menyimpan API key Gemini secara rahasia. Berkas `vercel.json` + `api/index.py` di repositori sudah menyiapkan server itu; aplikasi di GitHub Pages otomatis memakai alamat `https://rataku-2225250089.vercel.app` (diatur di `frontend/js/config.js`).
+Link GitHub Pages hanya berisi tampilan. Asisten AI (chatbot, "Tanya AI") butuh server yang menyimpan API key Gemini secara rahasia. Berkas `vercel.json` + `api/index.py` di repositori sudah menyiapkan server itu; aplikasi di GitHub Pages otomatis memakai alamat `https://2225250089-nadasyifakamilia.vercel.app` (diatur di `frontend/js/config.js`).
 
 > Render tidak dipakai lagi: sejak 2026 Render meminta kartu kredit walaupun memilih paket $0. Vercel (paket *Hobby*) gratis tanpa kartu kredit.
 
 1. Buka **vercel.com** → **Sign Up** → pilih **Hobby** → **Continue with GitHub** (tanpa kartu kredit).
 2. **Add New… → Project** → pada repositori `2225250089_nadasyifakamilia` klik **Import** (beri izin akses repositori bila diminta).
-3. Ubah **Project Name** menjadi `rataku-2225250089`. *Framework Preset*: biarkan **Other** (atau FastAPI bila terpilih otomatis). *Root Directory*: `./`.
+3. *Framework Preset*: biarkan **Other** (atau FastAPI bila terpilih otomatis). *Root Directory*: `./`.
 4. Buka **Environment Variables** → *Key* `GEMINI_API_KEY`, *Value* API key dari aistudio.google.com → **Add**. Key tersimpan rahasia di Vercel, tidak di GitHub.
-5. Klik **Deploy**, tunggu ±1–3 menit sampai muncul *Congratulations*. Buka `https://rataku-2225250089.vercel.app/api/health` → harus muncul `"status":"ok"`.
+5. Klik **Deploy**, tunggu ±1–3 menit sampai muncul *Congratulations*. Buka `https://2225250089-nadasyifakamilia.vercel.app/api/health` → harus muncul `"status":"ok"`.
 6. Jika Vercel memberi alamat lain, ganti `PUBLIC_SERVER` di `frontend/js/config.js`, jalankan `python tools/release.py <versi baru>`, lalu commit & push.
 7. Buka link GitHub Pages di HP → tombol **Asisten** → kirim pertanyaan.
 

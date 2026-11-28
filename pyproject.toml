@@ -1,6 +1,6 @@
 [project]
 name = "rataku"
-version = "0.9.3"
+version = "0.9.4"
 description = "PWA belajar rata-rata (mean) untuk siswa SMP"
 requires-python = ">=3.11"
 # Sama dengan backend/requirements.txt (dibaca layanan hosting seperti Vercel).
