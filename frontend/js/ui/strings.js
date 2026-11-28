@@ -176,6 +176,7 @@ export const STR = Object.freeze({
     feedback: {
       success: null,
       hint: 'Petunjuk',
+      ai: 'Petunjuk AI',
       info: 'Perhatikan',
       solution: 'Pembahasan',
     },
@@ -318,6 +319,38 @@ export const STR = Object.freeze({
     resetNo: 'Batal',
     resetDone: 'Progres sudah dihapus.',
     about: (version) => `RataKu versi ${version}`,
+  },
+
+  ai: {
+    ask: 'Tanya AI',
+    thinking: 'AI sedang berpikir…',
+    note: 'Petunjuk dari AI bisa keliru. Tetap periksa dengan langkahmu sendiri.',
+    failed: 'Petunjuk AI sedang tidak tersedia. Pakai dulu petunjuk di atas, ya.',
+  },
+
+  chat: {
+    fab: 'Asisten',
+    open: 'Buka Asisten RataKu (tanya jawab dengan AI)',
+    title: 'Asisten RataKu',
+    subtitle: 'Membimbing langkah demi langkah, bukan memberi jawaban',
+    greeting:
+      'Halo, Kak! Aku Asisten RataKu. Aku siap menemani Kakak belajar rata-rata. Aku tidak akan langsung memberi jawaban, tapi kita temukan bersama langkah demi langkah. Mau mulai dari mana?',
+    suggestions: ['Apa arti rata-rata?', 'Bantu aku memahami soal ini', 'Kenapa jumlahnya dibagi banyak data?'],
+    context: 'Kita membahas soal yang sedang terbuka di layar.',
+    placeholder: 'Tulis pertanyaan atau langkah pemikiranmu…',
+    inputLabel: 'Pesan untuk Asisten',
+    send: 'Kirim',
+    typing: 'Asisten sedang mengetik',
+    clear: 'Bersihkan',
+    close: 'Tutup Asisten',
+    you: 'Kamu:',
+    privacy: 'Jangan tulis nama atau data pribadi. Jawaban AI bisa keliru, tetap periksa ya.',
+    offline: 'Kak, sepertinya sedang tidak ada internet. Asisten butuh internet; materi dan latihan tetap bisa dipakai.',
+    noServer:
+      'Kak, Asisten belum bisa dipakai di alamat ini karena belum terhubung ke server RataKu. Buka aplikasi dari alamat yang diberikan guru, ya.',
+    failed: 'Maaf, Kak, Asisten sedang tidak bisa menjawab. Coba kirim lagi sebentar lagi.',
+    noKey: 'Kak, Asisten belum bisa dipakai karena API key Gemini belum diisi di server. Beri tahu guru, ya.',
+    off: 'Kak, Asisten belum bisa dipakai karena sedang dimatikan oleh guru untuk kelas ini.',
   },
 
   questionnaire: {

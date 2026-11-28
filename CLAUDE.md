@@ -30,9 +30,9 @@ Dokumen rinci ada di folder [docs/](docs/). Baca dokumen yang relevan sebelum me
 | [docs/07-rencana-pengembangan.md](docs/07-rencana-pengembangan.md) | Urutan kerja (sprint) dan prioritas |
 | [docs/08-rencana-pengujian-evaluasi.md](docs/08-rencana-pengujian-evaluasi.md) | Pengujian perangkat lunak & instrumen penelitian |
 | [docs/09-deployment-instalasi.md](docs/09-deployment-instalasi.md) | Hosting, HTTPS, cara instal di HP |
-| [docs/10-asisten-ai.md](docs/10-asisten-ai.md) | Asisten AI DeepSeek di dasbor guru (key hanya di server, data anonim) |
+| [docs/10-asisten-ai.md](docs/10-asisten-ai.md) | AI Gemini: asisten dasbor guru + petunjuk AI untuk siswa (key hanya di server, data anonim) |
 
-**Aturan AI:** siswa tidak berinteraksi dengan AI; API key hanya di `.env`/pengaturan server, tidak pernah di `frontend/` (GitHub Pages bersifat publik); data ke AI harus anonim (`backend/app/insights.py`).
+**Aturan AI:** siswa memakai AI lewat (1) tombol **"Tanya AI"** setelah jawaban belum tepat (maks. 2 per langkah) dan (2) chatbot **Asisten RataKu** (tombol mengambang, model RMT: Input → Elaborasi → Output). Keduanya **tidak ada di kuis** dan **tidak boleh memberi jawaban mentah**; jawaban akhir hanya dikonfirmasi setelah siswa mencoba (dijaga `backend/app/student_hints.py` & `tutor_chat.py`). Percakapan chatbot tidak disimpan di server. API key hanya di `.env`/pengaturan server, tidak pernah di `frontend/` (GitHub Pages bersifat publik). Data ke AI harus anonim — tanpa kode siswa/kelas (`backend/app/insights.py`, `student_hints.py`).
 
 ---
 

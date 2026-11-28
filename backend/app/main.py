@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from backend.app.ai import make_client
 from backend.app.config import PROJECT_ROOT, Settings, settings
 from backend.app.db import Database
-from backend.app.routers import ai_assistant, sync, teacher
+from backend.app.routers import ai_assistant, student_ai, sync, teacher
 from backend.app.security import RateLimiter
 
 TEACHER_STATIC = PROJECT_ROOT / "backend" / "app" / "static"
@@ -70,13 +70,21 @@ def create_app(config: Settings = settings) -> FastAPI:
     app.state.settings = config
     app.state.db = Database(config.database_path)
     app.state.login_limiter = RateLimiter(limit=5, window=60)
-    # Asisten AI guru (DeepSeek): None bila DEEPSEEK_API_KEY kosong.
+    # Asisten AI guru (Gemini): None bila GEMINI_API_KEY kosong.
     app.state.ai = make_client(config)
     app.state.ai_limiter = RateLimiter(limit=10, window=3600)
+    # Petunjuk AI siswa: dibatasi agar kuota gratis Gemini tidak cepat habis.
+    app.state.student_ai_limits = {
+        "student": RateLimiter(limit=20, window=3600),
+        "ip": RateLimiter(limit=60, window=3600),
+        "chat_ip": RateLimiter(limit=60, window=3600),
+        "day": RateLimiter(limit=500, window=24 * 3600),
+    }
 
     app.include_router(sync.router)
     app.include_router(teacher.router)
     app.include_router(ai_assistant.router)
+    app.include_router(student_ai.router)
     app.mount("/guru/static", StaticFiles(directory=TEACHER_STATIC), name="teacher-static")
 
     # Harus dipasang paling akhir: semua jalur yang bukan API dilayani sebagai file statis.

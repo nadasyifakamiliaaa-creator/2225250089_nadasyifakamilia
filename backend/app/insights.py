@@ -1,7 +1,7 @@
 """Bahan untuk asisten AI dasbor guru: ringkasan data kelas yang ANONIM + teks prompt.
 
 Etika (keputusan peneliti, Pertemuan ke-11): AI hanya dipakai guru/peneliti. Yang dikirim ke
-DeepSeek hanya angka gabungan kelas dan teks penjelasan siswa — tanpa kode siswa, kode kelas,
+Gemini hanya angka gabungan kelas dan teks penjelasan siswa — tanpa kode siswa, kode kelas,
 nama kelas, maupun waktu. Lihat docs/10-asisten-ai.md.
 """
 
@@ -39,8 +39,24 @@ MAX_EXPLANATIONS = 80
 MAX_EXPLANATION_CHARS = 300
 
 # Diisi dari ringkasan Rigorous Mathematical Thinking (RMT) dari dosen — tugas Pertemuan ke-11
-# nomor 7–8. Selama masih kosong, asisten AI hanya memakai prinsip aplikasi yang sudah ada.
-RMT_GUIDANCE = ""
+# nomor 7–8. Dipakai oleh asisten guru, petunjuk "Tanya AI", dan chatbot Asisten RataKu.
+RMT_GUIDANCE = """\
+- Berorientasi pada proses berpikir mendalam (rigor), bukan hafalan mekanis atau sekadar jawaban akhir.
+- Belajar terjadi lewat mediasi: bimbingan aktif, alat simbolik (tabel, diagram, simbol, rumus), dan \
+aktivitas terstruktur di zona perkembangan proksimal (ZPD) siswa, dengan petunjuk bertahap dan \
+asesmen dinamis (uji – mediasi – uji ulang).
+- Bangun pemahaman dari intuisi sehari-hari menuju konsep ilmiah yang sistematis melalui analisis \
+tugas (memahami struktur masalah), perencanaan tindakan (menyusun strategi langkah), dan refleksi \
+(mengevaluasi strategi sendiri).
+- Pengalaman belajar ter-mediasi (MLE): intensionalitas & resiprositas (arahkan fokus dengan sengaja), \
+transendensi (kaitkan ke prinsip umum), dan meaningfulness (makna di balik setiap langkah).
+- Latih fungsi kognitif pada 3 fase: Input (ketelitian membaca & mengumpulkan data), Elaborasi \
+(sebab-akibat, bagian-keseluruhan, penalaran hipotetis & induktif-deduktif), dan Output (menyampaikan \
+hasil secara presisi dan sistematis, menghindari asal tebak).
+- Dorong konsep dasar yang saling terhubung, berbagai bentuk representasi, dan keteraturan berpikir \
+(fokus tajam, definisi jelas, langkah tepat)."""
+# Sumber: pedoman Rigorous Mathematical Thinking (RMT) yang diberikan pengembang
+# (tugas Pertemuan ke-11 nomor 7–8). Perbarui bila ringkasan dosen memuat hal lain.
 
 SYSTEM_PROMPT = """Kamu adalah asisten pedagogis untuk guru matematika SMP di Indonesia \
 yang memakai aplikasi RataKu (materi rata-rata/mean, Kurikulum Merdeka Fase D).

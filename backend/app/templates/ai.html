@@ -4,7 +4,8 @@
 <p><a href="/guru/kelas">← Kembali ke {{ classroom.name }}</a></p>
 <h1>{{ info.title }}</h1>
 <p>{{ info.description }}</p>
-<p class="text-muted"><strong>Data yang dikirim ke DeepSeek:</strong> {{ info.sent }}</p>
+<p class="text-muted"><strong>Data yang dikirim ke Gemini (Google):</strong> {{ info.sent }}</p>
+<p class="ai-disclaimer">Tingkat gratis Gemini: Google dapat memakai data yang dikirim untuk meningkatkan layanannya, dan data itu dapat dibaca peninjau manusia. Karena itu aplikasi hanya mengirim data tanpa identitas. Cantumkan pemrosesan ini di surat persetujuan penelitian.</p>
 
 {% if error %}
 <div class="feedback feedback-hint" role="alert">
@@ -19,7 +20,7 @@
   <p class="text-muted">Proses ini bisa memakan waktu 10–60 detik. Jangan tutup halaman.</p>
 </form>
 {% else %}
-<p class="card">Fitur AI belum aktif. Isi <code>DEEPSEEK_API_KEY</code> di berkas <code>.env</code>, lalu jalankan ulang server (lihat docs/10-asisten-ai.md).</p>
+<p class="card">Fitur AI belum aktif. Isi <code>GEMINI_API_KEY</code> di berkas <code>.env</code>, lalu jalankan ulang server (lihat docs/10-asisten-ai.md).</p>
 {% endif %}
 
 {% if report %}

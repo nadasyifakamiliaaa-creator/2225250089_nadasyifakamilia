@@ -126,3 +126,23 @@ def test_logout_ends_session(client: TestClient, classroom) -> None:
     assert client.get("/guru/kelas").status_code == 200
     client.post("/guru/keluar")
     assert client.get("/guru/kelas", follow_redirects=False).status_code == 303
+
+
+def test_reset_password_logs_teacher_out(client: TestClient, app, classroom) -> None:
+    import pytest
+
+    from backend.app.admin import reset_password
+
+    login(client)
+    assert client.get("/guru/kelas").status_code == 200
+    with app.state.db.session() as session:
+        reset_password(session, "8b-2026", "sandi-baru-123")
+        with pytest.raises(ValueError, match="tidak ditemukan"):
+            reset_password(session, "9Z-0000", "sandi-baru-123")
+        with pytest.raises(ValueError, match="minimal"):
+            reset_password(session, "8B-2026", "pendek")
+    assert client.get("/guru/kelas", follow_redirects=False).status_code == 303  # dikeluarkan
+    client.cookies.clear()
+    assert login(client).status_code == 401  # sandi lama tidak berlaku
+    app.state.login_limiter = type(app.state.login_limiter)()  # atur ulang pembatas percobaan
+    assert login(client, password="sandi-baru-123").status_code == 303

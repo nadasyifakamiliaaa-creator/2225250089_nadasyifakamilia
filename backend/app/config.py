@@ -13,7 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 def load_env_file(path: Path) -> dict[str, str]:
     """Baca berkas .env sederhana (KUNCI=nilai) ke os.environ tanpa menimpa yang sudah ada.
 
-    Dipakai agar rahasia seperti DEEPSEEK_API_KEY cukup ditulis di berkas .env di laptop
+    Dipakai agar rahasia seperti GEMINI_API_KEY cukup ditulis di berkas .env di laptop
     (berkas itu diabaikan Git, jadi tidak pernah ikut terunggah ke GitHub).
     """
     loaded: dict[str, str] = {}
@@ -34,7 +34,7 @@ def load_env_file(path: Path) -> dict[str, str]:
 
 load_env_file(PROJECT_ROOT / ".env")
 
-APP_VERSION = "0.7.1"
+APP_VERSION = "0.9.1"
 
 
 def _split_csv(value: str) -> list[str]:
@@ -60,15 +60,33 @@ class Settings:
     )
     # "auto" = cookie Secure bila diakses lewat HTTPS; "true"/"false" untuk memaksa.
     cookie_secure: str = field(default_factory=lambda: os.getenv("COOKIE_SECURE", "auto"))
-    # Asisten AI untuk guru/peneliti (DeepSeek). Kosong = fitur AI nonaktif. Lihat docs/10.
-    deepseek_api_key: str = field(default_factory=lambda: os.getenv("DEEPSEEK_API_KEY", ""))
-    deepseek_base_url: str = field(
-        default_factory=lambda: os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
+    # Asisten AI untuk guru/peneliti: Gemini API (Google AI Studio, tingkat gratis).
+    # Kosong = fitur AI nonaktif. Lihat docs/10-asisten-ai.md.
+    gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""))
+    # "gemini-flash-latest" = alias Google yang selalu menunjuk model Flash terbaru,
+    # agar aplikasi tidak rusak saat versi model lama dihentikan.
+    gemini_model: str = field(
+        default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-flash-latest")
     )
-    deepseek_model: str = field(
-        default_factory=lambda: os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+    # Model cadangan (dipisah koma) bila model utama sibuk/kuota habis/tidak tersedia.
+    gemini_fallback_models: list[str] = field(
+        default_factory=lambda: _split_csv(
+            os.getenv("GEMINI_FALLBACK_MODELS", "gemini-flash-lite-latest")
+        )
+    )
+    gemini_base_url: str = field(
+        default_factory=lambda: os.getenv(
+            "GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta"
+        )
     )
     ai_timeout_seconds: int = 90
+    # Petunjuk AI untuk siswa (setelah siswa salah menjawab). "off" untuk mematikan,
+    # mis. pada kelas kontrol penelitian. Hanya aktif bila GEMINI_API_KEY diisi.
+    student_ai: bool = field(
+        default_factory=lambda: (
+            os.getenv("STUDENT_AI", "on").strip().lower() not in ("off", "false", "0", "tidak")
+        )
+    )
     teacher_session_hours: int = 8
     max_sync_bytes: int = 256 * 1024
     max_sync_events: int = 500

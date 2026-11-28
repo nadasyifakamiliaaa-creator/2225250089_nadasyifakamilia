@@ -17,6 +17,8 @@ import {
   workedExampleScreen,
 } from '../../core/lesson-plan.js';
 import { loadItems, loadLesson, loadQuestionnaires, loadTopic } from '../../data/content-loader.js';
+import { askHint, studentAiAvailable } from '../../data/ai.js';
+import { setChatContext } from '../chat-context.js';
 import { isResearchMode, logAttempt, logEvent } from '../../data/log.js';
 import { getResearchState, saveResearchState } from '../../data/store.js';
 import { codesFromResult } from '../../core/progress-summary.js';
@@ -71,6 +73,7 @@ export async function render(root, [slug, screenParam], ctx) {
   const before = await recordScreen(subtopicId, number, screens.length);
   if (before.status === 'not_started') logEvent('progress', { subtopicId, status: 'started' });
   const adaptive = (await getAdaptive(subtopicId)) ?? initialAdaptiveState();
+  const askAi = isItemScreen(screens[number - 1]) && (await studentAiAvailable()) ? askHint : null;
   if (!ctx.isCurrent()) return;
 
   const screen = screens[number - 1];
@@ -85,7 +88,7 @@ export async function render(root, [slug, screenParam], ctx) {
     locked,
   });
 
-  const env = { items, nav, subtopicId, base, screens, adaptive };
+  const env = { items, nav, subtopicId, base, screens, adaptive, askAi };
   root.replaceChildren(
     appBar({
       title: lesson.title,
@@ -150,9 +153,11 @@ function itemScreen(screen, env) {
   const messages = h('div', { className: 'screen-messages', 'aria-live': 'polite' });
 
   const mount = (item, isTwin) => {
+    setChatContext(item.id); // Asisten tahu soal yang sedang dibahas
     const solver = itemSolver(item, {
       givenSteps,
       support: tableSupport({ screenType: screen.type, givenSteps, counterHidden: adaptive.counterHidden }),
+      askAi: env.askAi,
       onComplete: (result) => handleComplete(item, result, isTwin),
       onEvent: (event) =>
         event.kind === 'explain'

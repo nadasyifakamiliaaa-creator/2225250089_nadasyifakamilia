@@ -106,7 +106,7 @@ class SubtopicProgress(SQLModel, table=True):
 
 
 class AiReport(SQLModel, table=True):
-    """Hasil asisten AI (DeepSeek) untuk dasbor guru; disimpan agar tidak perlu diminta ulang."""
+    """Hasil asisten AI (Gemini) untuk dasbor guru; disimpan agar tidak perlu diminta ulang."""
 
     id: int | None = Field(default=None, primary_key=True)
     classroom_id: int = Field(foreign_key="classroom.id", index=True)

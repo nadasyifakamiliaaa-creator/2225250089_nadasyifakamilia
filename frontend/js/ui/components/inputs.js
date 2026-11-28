@@ -3,7 +3,7 @@
 import { h } from '../dom.js';
 import { STR } from '../strings.js';
 
-const ICONS = { success: '✓', hint: '!', info: 'i', solution: '?' };
+const ICONS = { success: '✓', hint: '!', info: 'i', solution: '?', ai: 'AI' };
 
 /**
  * @param {'success'|'hint'|'info'|'solution'} kind

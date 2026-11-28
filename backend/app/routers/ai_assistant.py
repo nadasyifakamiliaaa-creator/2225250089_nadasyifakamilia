@@ -1,4 +1,4 @@
-"""Asisten AI (DeepSeek) di dasbor guru — tugas Pertemuan ke-11 nomor 5.
+"""Asisten AI (Gemini API, Google AI Studio) di dasbor guru — tugas Pertemuan ke-11 nomor 5.
 
 Hanya guru/peneliti yang memakai AI; siswa tidak berinteraksi dengan AI. Data yang dikirim
 dibuat anonim oleh backend/app/insights.py.
@@ -93,7 +93,7 @@ def ai_generate(kind: str, request: Request, session: Session = Depends(get_sess
     client = request.app.state.ai
     if client is None:
         error = (
-            "Fitur AI belum aktif. Isi DEEPSEEK_API_KEY di berkas .env, lalu jalankan ulang server."
+            "Fitur AI belum aktif. Isi GEMINI_API_KEY di berkas .env, lalu jalankan ulang server."
         )
         return _render(request, classroom, kind, previous, error, status=503)
     if not request.app.state.ai_limiter.allow(classroom.code):
@@ -119,6 +119,7 @@ def ai_generate(kind: str, request: Request, session: Session = Depends(get_sess
     except AiError as error:
         return _render(request, classroom, kind, previous, str(error), status=502)
 
-    session.add(AiReport(classroom_id=classroom.id, kind=kind, content=content, model=client.model))
+    used_model = getattr(client, "last_model", None) or client.model
+    session.add(AiReport(classroom_id=classroom.id, kind=kind, content=content, model=used_model))
     session.commit()
     return RedirectResponse(f"/guru/ai/{kind}", status_code=303)

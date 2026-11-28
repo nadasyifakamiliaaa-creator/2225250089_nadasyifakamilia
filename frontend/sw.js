@@ -2,7 +2,7 @@
 // Setiap rilis: naikkan CACHE_VERSION (samakan dengan js/config.js) dan daftarkan file baru
 // di PRECACHE_URLS. Tes tests/test_pwa.py memastikan tidak ada file yang terlewat.
 
-const CACHE_VERSION = '0.7.1';
+const CACHE_VERSION = '0.9.1';
 const CACHE_NAME = `rataku-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -41,6 +41,7 @@ const PRECACHE_URLS = [
   './js/core/progress-summary.js',
   './js/core/quiz.js',
   './js/core/solution.js',
+  './js/data/ai.js',
   './js/data/content-loader.js',
   './js/data/db.js',
   './js/data/log.js',
@@ -50,6 +51,8 @@ const PRECACHE_URLS = [
   './js/install.js',
   './js/router.js',
   './js/theme-init.js',
+  './js/ui/chat-context.js',
+  './js/ui/components/chatbot.js',
   './js/ui/components/data-table.js',
   './js/ui/components/inputs.js',
   './js/ui/components/item-solver.js',

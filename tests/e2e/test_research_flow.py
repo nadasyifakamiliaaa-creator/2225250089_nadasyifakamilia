@@ -164,3 +164,47 @@ def test_questionnaire_after_quiz(page, live_app, expect) -> None:
     page.goto(page.base_url + "#/mean")  # pindah dulu: hash yang sama tidak memicu render ulang
     page.goto(page.base_url + "#/kuesioner")
     expect(page.get_by_text("Kamu sudah mengisi kuesioner ini")).to_be_visible()
+
+
+class _FakeTutor:
+    model = "tutor-palsu"
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def chat(self, system: str, user: str) -> str:
+        self.calls += 1
+        return "Coba lihat lagi: ada berapa data? Jumlahnya dibagi dengan apa?"
+
+
+def test_student_can_ask_ai_after_wrong_answer(page, live_app, expect) -> None:
+    tutor = _FakeTutor()
+    live_app.app.state.ai = tutor
+    try:
+        join_class(page, CLASS_CODE, "S10")
+        page.goto(page.base_url + "#/mean/02/6")
+        form = page.locator("form.step-input").filter(has=page.get_by_text("Rata-rata", exact=True))
+        # Sebelum mencoba, belum ada tombol AI (siswa harus mencoba dulu).
+        expect(page.get_by_role("button", name="Tanya AI")).to_have_count(0)
+        form.locator("input").fill("8")
+        form.get_by_role("button", name="Periksa").click()
+        page.get_by_role("button", name="Tanya AI").click()
+        expect(form.locator(".feedback-ai")).to_contain_text("Jumlahnya dibagi dengan apa?")
+        expect(form.locator(".feedback-ai")).to_contain_text("bisa keliru")
+        assert tutor.calls == 1
+        assert_clean_text(page)
+    finally:
+        live_app.app.state.ai = None
+
+
+def test_no_ai_button_without_class_code(page, live_app, expect) -> None:
+    live_app.app.state.ai = _FakeTutor()
+    try:
+        page.goto(page.base_url + "#/mean/02/6")
+        form = page.locator("form.step-input").filter(has=page.get_by_text("Rata-rata", exact=True))
+        form.locator("input").fill("8")
+        form.get_by_role("button", name="Periksa").click()
+        expect(form.locator(".feedback-hint")).to_be_visible()
+        expect(page.get_by_role("button", name="Tanya AI")).to_have_count(0)
+    finally:
+        live_app.app.state.ai = None

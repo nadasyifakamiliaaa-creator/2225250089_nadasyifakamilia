@@ -62,11 +62,11 @@
 </section>
 
 <section class="card" aria-labelledby="asisten-ai">
-  <h2 id="asisten-ai">Asisten AI (DeepSeek)</h2>
+  <h2 id="asisten-ai">Asisten AI (Gemini)</h2>
   {% if ai_enabled %}
   <p class="text-muted">Bantuan analisis untuk guru. Siswa tidak berinteraksi dengan AI, dan identitas siswa tidak dikirim.</p>
   {% else %}
-  <p class="text-muted">Belum aktif. Isi <code>DEEPSEEK_API_KEY</code> di berkas <code>.env</code>, lalu jalankan ulang server.</p>
+  <p class="text-muted">Belum aktif. Isi <code>GEMINI_API_KEY</code> di berkas <code>.env</code>, lalu jalankan ulang server.</p>
   {% endif %}
   <ul class="export-list">
     {% for kind, info in ai_kinds.items() %}

@@ -56,12 +56,14 @@ export function itemSolver(
     support = tableSupport({ screenType: 'practice_item', givenSteps }),
     onComplete = () => {},
     onEvent = () => {},
+    askAi = null, // fungsi meminta petunjuk AI (data/ai.js), null = tidak tersedia
   } = {},
 ) {
   /** @type {ItemResult} */
   const result = { itemId: item.id, steps: {}, completed: false };
   // Penerus event log; tidak ikut terlihat sebagai data hasil (non-enumerable).
   Object.defineProperty(result, 'emit', { value: (event) => onEvent({ itemId: item.id, ...event }) });
+  Object.defineProperty(result, 'askAi', { value: askAi });
   const container = h('div', { className: 'solver' });
   const completionSlot = h('div', { 'aria-live': 'polite' });
   let onFinish = () => {};
@@ -304,6 +306,42 @@ function newRecord(result, step) {
   return record;
 }
 
+const MAX_AI_HINTS = 2;
+const aiUses = new WeakMap();
+
+/**
+ * Tombol "Tanya AI" pada kartu petunjuk — hanya muncul SETELAH jawaban belum tepat,
+ * paling banyak 2 kali per langkah. AI memberi petunjuk & pertanyaan pemandu, bukan jawaban.
+ */
+function aiAction(item, result, record, step, answer, errorCode, shownHint) {
+  if (!result.askAi || (aiUses.get(record) ?? 0) >= MAX_AI_HINTS) return [];
+  return [
+    {
+      label: STR.ai.ask,
+      onClick: async (event) => {
+        const button = event.currentTarget;
+        const card = button.closest('.feedback');
+        button.disabled = true;
+        button.textContent = STR.ai.thinking;
+        aiUses.set(record, (aiUses.get(record) ?? 0) + 1);
+        const reply = await result.askAi({
+          itemId: item.id,
+          step,
+          answer: String(answer ?? ''),
+          errorCode,
+          hint: shownHint,
+        });
+        button.remove();
+        const aiCard = reply.hint
+          ? feedbackCard('ai', reply.hint)
+          : feedbackCard('info', reply.error ?? STR.ai.failed);
+        if (reply.hint) aiCard.querySelector('.feedback-body').append(h('p', { className: 'ai-note' }, STR.ai.note));
+        card.after(aiCard);
+      },
+    },
+  ];
+}
+
 function numericStep(item, step, key, previous, result, onDone) {
   const record = newRecord(result, step);
   const input = stepInput({ label: stepLabel(item, step), unit: unitFor(item, step), onCheck: check });
@@ -347,8 +385,10 @@ function numericStep(item, step, key, previous, result, onDone) {
       return;
     }
     const level = Math.min(record.attempts, 2);
-    input.feedback('hint', hintFor(diagnosis.code, level, diagnosis.params), [
+    const hint = hintFor(diagnosis.code, level, diagnosis.params);
+    input.feedback('hint', hint, [
       { label: STR.solver.tryAgain, onClick: () => input.focus(), primary: true },
+      ...aiAction(item, result, record, step, raw.trim(), diagnosis.code, hint),
       { label: STR.solver.showSolution, onClick: reveal },
     ]);
   }
@@ -443,7 +483,10 @@ function selectStep(item, story, result, onDone) {
     }
     const level = Math.min(record.attempts, 2);
     if (level === 2 && diagnosis.params.kind === 'extra') story.mark([diagnosis.params.key], 'is-flagged');
-    feedback('hint', hintFor(diagnosis.code, level, diagnosis.params), [
+    const hint = hintFor(diagnosis.code, level, diagnosis.params);
+    const chosenText = keys.map((key) => item.selectables[key].display).join(', ');
+    feedback('hint', hint, [
+      ...aiAction(item, result, record, 'select', chosenText, diagnosis.code, hint),
       { label: STR.solver.showSolution, onClick: reveal },
     ]);
   }
@@ -495,7 +538,9 @@ function choiceStep(item, step, options, question, result, onDone) {
       reveal();
       return;
     }
-    list.feedback('hint', hintFor(diagnosis.code, 1, diagnosis.params), [
+    const hint = hintFor(diagnosis.code, 1, diagnosis.params);
+    list.feedback('hint', hint, [
+      ...aiAction(item, result, record, step, options[index].text, diagnosis.code, hint),
       { label: STR.solver.showSolution, onClick: reveal },
     ]);
   }

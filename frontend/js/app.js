@@ -1,5 +1,7 @@
 // Titik masuk aplikasi: router, tombol instal, dan Service Worker.
 import { initSync } from './data/sync.js';
+import { setChatContext } from './ui/chat-context.js';
+import { mountChatbot } from './ui/components/chatbot.js';
 import { initInstall } from './install.js';
 import { startRouter } from './router.js';
 import { h } from './ui/dom.js';
@@ -26,6 +28,17 @@ const routes = [
 ];
 
 initInstall();
+
+// Chatbot Asisten RataKu: tampil di semua halaman siswa, kecuali kuis (tanpa bantuan saat kuis).
+// Didaftarkan SEBELUM router agar konteks soal dihapus dulu, lalu dipasang lagi oleh lesson.js.
+const chatbot = mountChatbot();
+const updateChatbot = () => {
+  setChatContext(null);
+  chatbot.setVisible(!location.hash.startsWith('#/mean/kuis'));
+};
+window.addEventListener('hashchange', updateChatbot);
+updateChatbot();
+
 startRouter(document.getElementById('main'), routes, messageView(STR.notFound));
 registerServiceWorker();
 initSync();
